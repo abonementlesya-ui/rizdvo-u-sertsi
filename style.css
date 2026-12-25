@@ -1,0 +1,257 @@
+/* ============================================================
+   «Там, де Різдво живе у серці» — стилі
+   Кольори можна змінити тут, у блоці :root
+   ============================================================ */
+:root{
+  --night:#0c1727; --blue:#14294a; --green:#1d3a2c; --cream:#f7eed9; --beige:#e6d6b4;
+  --gold:#d8a74a; --gold-hi:#f4d892; --red:#a6302b; --ink:#2c2117; --ok:#7fb069; --bad:#d0605a;
+  --serif: Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--night);color:var(--cream);font-family:var(--serif);
+  font-size:17px;line-height:1.55;overflow-x:hidden}
+img{max-width:100%;display:block}
+h1,h2,h3{font-weight:normal;line-height:1.2;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(1.9rem,3.4vw,2.9rem);font-style:italic;color:var(--gold-hi)}
+h2{font-size:clamp(1.5rem,2.6vw,2.1rem);font-style:italic;color:var(--gold-hi)}
+h3{font-size:clamp(1.2rem,2vw,1.45rem);color:#fff}
+p{margin:0 0 .8em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+
+/* ---------- тло ---------- */
+#bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:var(--night)}
+.bg-layer{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(18px) saturate(.9);
+  opacity:0;transition:opacity 1.2s ease}
+.bg-layer.on{opacity:1}
+#bg.clear .bg-layer{filter:blur(3px)}
+#bg.soft .bg-layer{filter:blur(9px)}
+#bg.soft .bg-veil{background:linear-gradient(180deg,rgba(12,23,39,.62),rgba(12,23,39,.84))}
+.bg-veil{position:absolute;inset:0;background:
+  radial-gradient(ellipse at 50% 0%,rgba(216,167,74,.10),transparent 60%),
+  linear-gradient(180deg,rgba(12,23,39,.72),rgba(12,23,39,.86))}
+#bg.clear .bg-veil{background:linear-gradient(180deg,rgba(12,23,39,.55),rgba(12,23,39,.78))}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+
+/* ---------- верхня панель ---------- */
+#topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px clamp(10px,3vw,28px);background:rgba(10,19,33,.88);border-bottom:1px solid rgba(216,167,74,.35);
+  backdrop-filter:blur(8px)}
+.brand{font-style:italic;color:var(--gold-hi);white-space:nowrap;letter-spacing:.02em}
+.hud{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.hud svg{width:18px;height:18px;fill:var(--gold);flex:none}
+.hud-score{display:flex;align-items:center;gap:6px;padding:6px 10px;color:var(--gold-hi);white-space:nowrap}
+.hud-score span{font-size:1.15rem}
+.hud-score small{font-size:.8rem;opacity:.8}
+.hud-btn{display:flex;align-items:center;gap:6px;min-height:42px;padding:6px 12px;border-radius:999px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(216,167,74,.35);font-size:.88rem;white-space:nowrap;
+  transition:background .2s,border-color .2s}
+.hud-btn:hover{background:rgba(216,167,74,.16);border-color:var(--gold)}
+.hud-btn.playing svg{animation:pulse 2.4s ease-in-out infinite}
+.sound-panel{position:fixed;top:62px;right:clamp(10px,3vw,28px);z-index:25;width:min(260px,calc(100vw - 20px));
+  display:grid;gap:10px;padding:16px;border-radius:var(--radius);background:rgba(12,23,39,.97);
+  border:1px solid var(--gold);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.sound-panel label{font-size:.85rem;opacity:.85}
+input[type=range]{width:100%;height:28px;accent-color:var(--gold)}
+
+/* ---------- екрани ---------- */
+main{position:relative;z-index:6}
+.screen{display:none;min-height:calc(100vh - 60px);padding:clamp(14px,3vw,40px);align-items:center;justify-content:center;flex-direction:column}
+.screen.active{display:flex;animation:fadeUp .7s ease both}
+.screen[data-screen=start]{min-height:100vh}
+.scene{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,2.6vw,36px);align-items:center;
+  width:100%;max-width:1320px}
+.frame{margin:0;position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid rgba(244,216,146,.55);
+  box-shadow:0 0 0 6px rgba(12,23,39,.55),0 24px 60px rgba(0,0,0,.55);background:#0a1321}
+.frame img{width:100%;height:auto;object-fit:contain}
+.frame::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 30% 40%,rgba(255,214,140,.10),transparent 60%);animation:flicker 5s ease-in-out infinite}
+.panel{position:relative;padding:clamp(18px,2.6vw,34px);border-radius:var(--radius);
+  background:linear-gradient(180deg,rgba(20,41,74,.92),rgba(12,23,39,.95));
+  border:1px solid rgba(216,167,74,.5);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.panel > *{animation:fadeUp .7s ease both}
+.panel > *:nth-child(2){animation-delay:.08s}.panel > *:nth-child(3){animation-delay:.16s}
+.panel > *:nth-child(4){animation-delay:.24s}.panel > *:nth-child(5){animation-delay:.32s}
+.panel > *:nth-child(6){animation-delay:.40s}.panel > *:nth-child(n+7){animation-delay:.48s}
+.parchment{color:var(--ink);background:
+  radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.55),transparent 55%),
+  linear-gradient(170deg,#f8efd9,#ead9b4 70%,#dcc698);
+  border:1px solid #b9995a;box-shadow:inset 0 0 50px rgba(120,80,20,.22),0 18px 50px rgba(0,0,0,.5)}
+.parchment h2{color:#7a1f1b}
+.ornament{height:12px;margin:-4px 0 16px;opacity:.9;background:
+  linear-gradient(135deg,var(--red) 25%,transparent 25%) -6px 0/12px 12px,
+  linear-gradient(225deg,var(--red) 25%,transparent 25%) -6px 0/12px 12px,
+  linear-gradient(315deg,var(--red) 25%,transparent 25%) 0 0/12px 12px,
+  linear-gradient(45deg,var(--red) 25%,transparent 25%) 0 0/12px 12px}
+.eyebrow{font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:.6em}
+.subtitle{font-size:1.1rem;color:var(--beige);font-style:italic}
+.theme{color:var(--beige);font-style:italic}
+.note{font-size:.88rem;opacity:.8}
+.letter-hello{font-size:1.5rem;font-style:italic;color:#7a1f1b}
+.letter-sign{text-align:right;font-style:italic;font-size:1.15rem;color:#7a1f1b}
+
+/* ---------- кнопки ---------- */
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.btn{min-height:50px;padding:12px 26px;border-radius:999px;border:1px solid transparent;font-size:1.02rem;letter-spacing:.02em;
+  transition:transform .15s,box-shadow .25s,background .25s}
+.btn:active{transform:translateY(1px)}
+.btn-gold{color:#2a1c06;background:linear-gradient(180deg,#f6dc98,#d8a74a 60%,#b98630);border-color:#f6dc98;
+  box-shadow:0 0 0 0 rgba(244,216,146,.5),0 6px 18px rgba(0,0,0,.35);animation:glow 3.2s ease-in-out infinite}
+.btn-gold:hover{box-shadow:0 0 26px 4px rgba(244,216,146,.55),0 6px 18px rgba(0,0,0,.35)}
+.btn-ghost{background:transparent;border-color:rgba(216,167,74,.6);color:var(--gold-hi)}
+.btn-ghost:hover{background:rgba(216,167,74,.14)}
+.btn-dark{background:var(--blue);border-color:#0c1727;color:var(--cream)}
+.btn-dark:hover{background:#1c3a66}
+.btn-small{min-height:44px;padding:8px 16px;font-size:.95rem;background:rgba(216,167,74,.16);border-color:var(--gold);color:var(--gold-hi)}
+.btn-link{background:none;border:0;padding:10px 0;color:var(--gold-hi);text-decoration:underline dotted;text-underline-offset:4px;font-size:.95rem}
+
+/* ---------- карта ---------- */
+.map-head{text-align:center;max-width:760px;margin-bottom:22px}
+.route{list-style:none;margin:0;padding:0;width:100%;max-width:1180px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px 30px}
+.node{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:44px 18px 20px;margin-top:38px;
+  border-radius:var(--radius);background:rgba(12,23,39,.82);border:1px solid rgba(216,167,74,.3)}
+.node::before{content:"";position:absolute;top:-2px;left:calc(-30px - 1px);width:30px;border-top:3px dotted rgba(244,216,146,.7)}
+.node:nth-child(3n+1)::before{display:none}
+.node .medal{position:absolute;top:-38px}
+.node h3{font-size:1.12rem;font-style:italic;color:var(--gold-hi);margin:.3em 0}
+.node p{font-size:.92rem;color:var(--beige);flex:1}
+.node .num{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.status{display:inline-block;margin:4px 0 12px;padding:3px 12px;border-radius:999px;font-size:.78rem;letter-spacing:.06em;
+  border:1px solid currentColor}
+.node.locked{opacity:.62}.node.locked .status{color:#9aa6b8}
+.node.open{border-color:var(--gold);box-shadow:0 0 0 1px rgba(244,216,146,.4),0 0 34px rgba(244,216,146,.28);animation:nodeGlow 3s ease-in-out infinite}
+.node.open .status{color:var(--gold-hi)}
+.node.done .status{color:var(--ok)}
+.node.done .medal::after{content:"✓";position:absolute;right:-6px;bottom:-4px;width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;background:var(--ok);color:#10210c;font:bold 15px/1 Arial,sans-serif;border:2px solid var(--night)}
+.chest-node{width:100%;max-width:1180px;margin-top:26px;text-align:center}
+.chest-node .panel{display:inline-flex;flex-direction:column;align-items:center;gap:6px;max-width:560px}
+
+/* ---------- медальйони символів ---------- */
+.medal{position:relative;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:radial-gradient(circle at 35% 30%,#24406c,#0c1727 75%);border:2px solid #3a4a63;color:#3b4b66;
+  box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.medal svg{width:56%;height:56%;fill:currentColor;stroke:currentColor}
+.medal.got{color:var(--gold-hi);border-color:var(--gold);
+  background:radial-gradient(circle at 35% 30%,#5a431a,#22180a 78%);
+  box-shadow:0 0 22px rgba(244,216,146,.55),inset 0 0 14px rgba(244,216,146,.25)}
+.medal.big{width:150px;height:150px;margin:8px auto 18px}
+.medal.reveal{animation:reveal 1.6s cubic-bezier(.2,.9,.3,1.2) both}
+.medal.reveal::before{content:"";position:absolute;inset:-40%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,236,170,.9),rgba(244,216,146,.25) 40%,transparent 68%);animation:burst 1.8s ease-out both}
+.center-card{max-width:560px;width:100%;text-align:center}
+.center-card .actions{justify-content:center}
+
+/* ---------- завдання ---------- */
+.quiz-meta{display:flex;justify-content:space-between;gap:12px;font-size:.84rem;color:var(--gold);letter-spacing:.04em}
+.progress{height:6px;margin:10px 0 18px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-hi));transition:width .6s ease}
+.options{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:10px 16px;text-align:left;border-radius:12px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(216,167,74,.38);transition:background .2s,border-color .2s,transform .15s}
+.opt:not(:disabled):hover{background:rgba(216,167,74,.16);border-color:var(--gold-hi);transform:translateX(3px)}
+.opt .let{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gold);color:var(--gold-hi)}
+.opt:disabled{cursor:default;opacity:.6}
+.opt.right{opacity:1;background:rgba(127,176,105,.2);border-color:var(--ok)}
+.opt.right .let{background:var(--ok);border-color:var(--ok);color:#10210c}
+.opt.wrong{opacity:1;background:rgba(208,96,90,.18);border-color:var(--bad)}
+.opt.wrong .let{background:var(--bad);border-color:var(--bad);color:#2a0d0b}
+.hint-row{min-height:44px}
+.hint{font-size:.95rem;font-style:italic;color:var(--beige);padding:10px 14px;border-left:3px solid var(--gold);background:rgba(255,255,255,.04);margin:0}
+.feedback{margin-top:14px;padding:14px 16px;border-radius:12px;border:1px solid var(--gold);background:rgba(216,167,74,.1);animation:fadeUp .5s ease both}
+.feedback.bad{border-color:var(--bad);background:rgba(208,96,90,.1)}
+.feedback strong{display:block;color:var(--gold-hi);font-size:1.08rem;margin-bottom:4px}
+.feedback p{margin:.3em 0 0;font-size:.97rem}
+.feedback .pts{float:right;margin-left:10px;color:var(--gold-hi);font-size:.95rem}
+.riddle{margin:14px 0 4px;padding:14px 18px;border-left:3px solid var(--gold);background:rgba(255,255,255,.05);font-style:italic;font-size:1.08rem;color:#fff}
+
+/* ---------- фінал ---------- */
+.finale{width:100%;max-width:900px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.chest-stage{width:100%}
+.chest-stage .chest-open{position:absolute;inset:0;height:100%;opacity:0}
+.chest-stage.opened .chest-open{opacity:1}
+.chest-stage.opening .chest-closed{animation:shake .9s ease-in-out}
+.chest-stage.opening .chest-open{animation:openUp 2.2s ease .8s both}
+.chest-glow{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 45% 45%,rgba(255,236,160,.95),rgba(244,200,90,.4) 35%,transparent 68%);mix-blend-mode:screen}
+.chest-stage.opened .chest-glow{opacity:.16;animation:flicker 4s ease-in-out infinite}
+.chest-stage.opened.opening .chest-glow{animation:flash 2.6s ease .7s both}
+.sparks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sparks i{position:absolute;left:var(--x);top:52%;width:var(--s);height:var(--s);border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fff6cf,#f4d892 45%,transparent 70%);animation:spark var(--d) ease-out var(--t) infinite}
+.finale-symbols{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.finale-symbols .medal{width:64px;height:64px}
+.finale.animate .finale-symbols .medal{animation:reveal 1s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(3s + var(--i) * .25s)}
+.finale-text{text-align:center;width:100%}
+.finale-text .actions{justify-content:center}
+.finale.animate .finale-text{animation:fadeUp 1.2s ease 4.8s both}
+.finale.animate .finale-text > *{animation:fadeUp 1s ease both;animation-delay:calc(5.2s + var(--n,0) * .5s)}
+.lead{font-size:1.25rem;color:#fff}
+
+/* ---------- листівка та результат ---------- */
+.card-title{letter-spacing:.06em;font-style:normal;text-align:center}
+.result{margin-top:16px;padding:14px 16px;border-radius:12px;background:rgba(20,41,74,.94);color:var(--cream);border:1px solid var(--gold)}
+.result .rank{font-size:1.2rem;font-style:italic;color:var(--gold-hi);text-align:center;margin-bottom:10px}
+.result dl{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:0;font-size:.95rem}
+.result dt{opacity:.85}.result dd{margin:0;text-align:right;color:var(--gold-hi)}
+.result .mini{display:flex;justify-content:center;gap:6px;margin-top:12px;flex-wrap:wrap}
+.result .mini .medal{width:42px;height:42px}
+
+/* ---------- модальне вікно, колекція ---------- */
+.modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:14px;background:rgba(5,10,18,.78);overflow:auto;animation:fade .3s ease}
+.modal-box{width:min(640px,100%);max-height:calc(100vh - 28px);overflow:auto;text-align:center}
+.modal-box .actions{justify-content:center}
+.coll-img{border-radius:10px;overflow:hidden;border:1px solid rgba(244,216,146,.5);margin-bottom:16px;background:#0a1321}
+.coll-img img{width:100%;height:auto;max-height:38vh;object-fit:contain}
+.coll-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;margin:16px 0 4px}
+.coll-grid figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.86rem;color:var(--beige)}
+.coll-grid figure.no{opacity:.6}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:50;max-width:calc(100vw - 28px);padding:12px 20px;border-radius:999px;
+  background:var(--cream);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- анімації ---------- */
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(244,216,146,.0),0 6px 18px rgba(0,0,0,.35)}50%{box-shadow:0 0 22px 3px rgba(244,216,146,.45),0 6px 18px rgba(0,0,0,.35)}}
+@keyframes nodeGlow{0%,100%{box-shadow:0 0 0 1px rgba(244,216,146,.35),0 0 20px rgba(244,216,146,.18)}50%{box-shadow:0 0 0 1px rgba(244,216,146,.6),0 0 40px rgba(244,216,146,.38)}}
+@keyframes flicker{0%,100%{opacity:.55}30%{opacity:1}55%{opacity:.7}80%{opacity:.95}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes reveal{0%{opacity:0;transform:scale(.3) rotate(-25deg);filter:brightness(.2)}60%{opacity:1;transform:scale(1.12) rotate(4deg);filter:brightness(1.6)}100%{opacity:1;transform:none;filter:none}}
+@keyframes burst{0%{opacity:0;transform:scale(.2)}35%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-4px) rotate(-.4deg)}40%{transform:translateX(4px) rotate(.4deg)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes openUp{0%{opacity:0;transform:scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes flash{0%{opacity:0}30%{opacity:1}100%{opacity:.16}}
+@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1)}}
+
+/* ---------- планшет і смартфон ---------- */
+@media (max-width:1000px){
+  .scene{grid-template-columns:1fr;max-width:720px}
+  .screen{justify-content:flex-start}
+  .route{grid-template-columns:repeat(2,1fr)}
+  .node:nth-child(3n+1)::before{display:block}
+  .node:nth-child(2n+1)::before{display:none}
+  .hud-btn .lbl{display:none}
+  .hud-btn{padding:6px 11px;min-width:44px;justify-content:center}
+}
+@media (max-width:620px){
+  body{font-size:16px}
+  .brand{display:none}
+  #topbar{justify-content:center;padding:6px 8px}
+  .hud{gap:4px;width:100%;justify-content:space-between}
+  .hud-score small{display:none}
+  .route{grid-template-columns:1fr;gap:14px}
+  .node::before,.node:nth-child(n)::before{display:block;top:-52px;left:50%;width:0;height:14px;border-top:0;border-left:3px dotted rgba(244,216,146,.7)}
+  .node:first-child::before{display:none}
+  .actions .btn{flex:1 1 100%}
+  .coll-grid{gap:14px 6px}
+  .medal.big{width:120px;height:120px}
+  .sound-panel{top:58px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  #snow,.sparks{display:none}
+  .chest-stage.opening .chest-open{opacity:1}
+}
