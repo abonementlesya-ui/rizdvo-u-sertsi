@@ -17,6 +17,11 @@
   var LETTERS = ['А', 'Б', 'В', 'Г'];
   var PTS = 10, PTS_FINAL = 30;
 
+  // Лічильник проходжень (безкоштовний сервіс Abacus, без реєстрації) — той самий, що у грі «Різдвяна зоря».
+  // Щоб вимкнути лічильник, замініть enabled:true на enabled:false.
+  var COUNTER = { enabled: true, base: 'https://abacus.jasoncameron.dev', namespace: 'literaturni-rodzynky', key: 'rizdvo-u-sertsi' };
+  var COUNTER_LS = 'rizdvo-u-sertsi-done';   // позначка «цей пристрій уже пораховано»
+
   /* ---------- емблеми шести символів (SVG) ---------- */
   var ICONS = {
     bell: '<svg viewBox="0 0 64 64"><path stroke="none" d="M32 6a4 4 0 0 0-4 4v2.300C20.500 14.200 16 21 16 29v11l-6 8v3h44v-3l-6-8V29c0-8-4.500-14.800-12-16.700V10a4 4 0 0 0-4-4zm-6 48a6 6 0 0 0 12 0z"/></svg>',
@@ -509,6 +514,29 @@
     });
   }
 
+  /* ---------- лічильник проходжень ---------- */
+  var countValue = 0;
+  function counter(action) {
+    if (!COUNTER.enabled || !window.fetch) return Promise.reject('off');
+    var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 7000);
+    return fetch(COUNTER.base + '/' + action + '/' + encodeURIComponent(COUNTER.namespace) + '/' + encodeURIComponent(COUNTER.key), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(to); if (!r.ok) throw r.status; return r.json(); })
+      .then(function (j) { var v = parseInt(j.value, 10); if (isNaN(v)) throw 'bad'; return v; });
+  }
+  function showCount(v) {
+    if (v > countValue) countValue = v;
+    if (countValue < 1) return;
+    var txt = String(countValue).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+    ['count1', 'count2'].forEach(function (id) { $(id).querySelector('b').textContent = txt; $(id).hidden = false; });
+  }
+  function finishCounter() {          // кожен пристрій рахується один раз, навіть якщо гру пройдено повторно
+    var done = false; try { done = !!localStorage.getItem(COUNTER_LS); } catch (e) {}
+    counter(done ? 'get' : 'hit').then(function (v) {
+      try { localStorage.setItem(COUNTER_LS, '1'); } catch (e) {}
+      showCount(v);
+    }).catch(function (e) { if (window.console) console.warn('Лічильник недоступний:', e); });
+  }
+
   /* ---------- музика ---------- */
   var audio = null, fileBroken = false, synth = null;
 
@@ -610,6 +638,7 @@
   $('btnOpenChest').addEventListener('click', function () {
     if (S.final === null) return;
     var first = !S.chest; S.chest = true;
+    finishCounter();
     fx.openChest = first;
     go('finale');
   });
@@ -644,9 +673,23 @@
   /* ---------- запуск ---------- */
   // Після перезавантаження сторінки завжди показуємо стартовий екран із кнопкою «Продовжити мандрівку»:
   // браузер дозволяє вмикати музику лише після натискання, а збережений екран відкриється одразу після нього.
+  counter('get').then(showCount).catch(function () {});
+
   musicUi();
   var saved = S.screen;
   S.screen = 'start';
   render();
   S.screen = saved;
+
+  // Маленьке вбудоване вікно (наприклад, Google Sites на телефоні): показуємо кнопку «Відкрити гру».
+  (function () {
+    var emb = false; try { emb = window.self !== window.top; } catch (e) { emb = true; }
+    if (!emb) return;
+    $('launchBtn').href = location.href;
+    function chk() {
+      var small = window.innerHeight < 430 || window.innerWidth < 430;
+      document.body.classList.toggle('launcher', small && document.querySelector('[data-screen=start]').classList.contains('active'));
+    }
+    chk(); window.addEventListener('resize', chk);
+  })();
 })();
